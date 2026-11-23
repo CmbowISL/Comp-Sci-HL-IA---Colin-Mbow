@@ -1,7 +1,7 @@
-# The player, WASD to move, mouse to aim, left click to shoot, R to reload
+# The player configs
 import pygame
 from game_configs import CH_color
-from player_configs import PLAYER_SPEED, PLAYER_MAX_HEALTH, GUN_START_RESERVE
+from player_configs import PLAYER_SPEED, GUN_START_RESERVE
 from game.character import Character
 from game.weapon import Weapon
 
@@ -9,7 +9,7 @@ class Player(Character):
     color = CH_color
 
     def __init__(self, pos):
-        super().__init__(pos, PLAYER_SPEED, PLAYER_MAX_HEALTH, Weapon(GUN_START_RESERVE))
+        super().__init__(pos, PLAYER_SPEED, Weapon(GUN_START_RESERVE))
         self.trigger_locked = True # Ignores the mouse until it's let go once, so clicking "Start game" doesn't shoot
 
     def lock_trigger(self): # Used when the game is resumed so clicking "Resume" doesn't shoot
