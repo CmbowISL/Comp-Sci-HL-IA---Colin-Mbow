@@ -24,3 +24,9 @@ BLUE = (0,0,255)
 BG_color = WHITE
 CH_color = BLACK
 WALL_color = DARK_GREY
+NPC_color = (210, 50, 50)
+HIT_color = (255, 160, 0) # Flash when a character gets hit
+
+# Fog of war
+FOG_OF_WAR = True # False = the player sees the whole map and the NPC, useful for testing the NPC
+FOG_REMEMBERED_ALPHA = 170 # How dark places seen before but not in sight now are (255 = black)

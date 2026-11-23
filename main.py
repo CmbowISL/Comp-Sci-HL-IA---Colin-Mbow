@@ -4,6 +4,7 @@ import pygame
 import game_configs
 from UI import menus
 from UI import renderer
+from UI.fog import FogOfWar
 from game import levels
 from game.world import World
 
@@ -33,6 +34,7 @@ clock = pygame.time.Clock()
 # Starting game
 state = MAIN_MENU
 world = None # World is created when the match starts
+fog = None # What the player has and hasn't seen, also made when the match starts
 running = True
 dt = 0
 
@@ -54,15 +56,19 @@ while running:
 
     # Change state depending on what was clicked/pressed:
     if command == "start":
-        world = World(levels.LEVEL_1) # Builds the map
+        world = World(levels.LEVEL_1) # Builds the map, the player and the NPC
+        if game_configs.FOG_OF_WAR:
+            fog = FogOfWar(world)
         state = PLAYING
     elif command == "pause":
         menu = menus.pause_menu(fonts)
         state = PAUSED
     elif command == "resume":
+        world.player.lock_trigger() # So clicking "Resume" doesn't shoot
         state = PLAYING
     elif command == "main_menu":
         world = None
+        fog = None
         menu = menus.main_menu(fonts)
         state = MAIN_MENU
     elif command == "quit":
@@ -71,10 +77,17 @@ while running:
     # Update:
     if state == PLAYING:
         world.update(dt)
+        if fog is not None:
+            fog.update(world)
+        if world.is_over(): # No game over screen yet, so straight back to the main menu
+            world = None
+            fog = None
+            menu = menus.main_menu(fonts)
+            state = MAIN_MENU
 
     # Draw:
     if world is not None:
-        renderer.draw_world(screen, world)
+        renderer.draw_world(screen, world, fog)
     if state != PLAYING:
         menu.draw(screen) # Pause menu makes the map behind it darker
 
