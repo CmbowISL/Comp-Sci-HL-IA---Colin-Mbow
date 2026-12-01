@@ -2,7 +2,7 @@
 
 A top-down shooter in Python and pygame where you fight one NPC. The NPC is not scripted: every half second it looks at what it knows, picks a goal, and plans the cheapest list of actions that reaches it (goal-oriented action planning, or GOAP). It only knows what it has actually seen, the same as you.
 
-This project is a teaching example of an IB Computer Science HL internal assessment product. Every file is short and commented, so it can be read from top to bottom.
+This project is a teaching example of an IB Computer Science HL internal assessment product. Every file is short, so it can be read from top to bottom. The explanations that used to be code comments are kept in a separate document.
 
 ## Running it
 

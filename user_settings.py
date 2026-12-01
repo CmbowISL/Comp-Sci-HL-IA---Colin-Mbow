@@ -1,14 +1,12 @@
-# Settings the player changes in the settings menu, saved to settings.json so they're kept between runs
-# (game_configs.py and player_configs.py are different: those are fixed values the player never changes)
 import json
 import os
 
-FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json") # Next to main.py
+FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
 DEFAULTS = {
-    "master_volume": 0.8, # 0 = silent, 1 = full volume
+    "master_volume": 0.8,
     "sfx_volume": 0.8,
-    "fog_of_war": True, # False = the player sees the whole map and the NPC
-    "debug_view": False, # True = shows what the NPC is thinking (F1 in game)
+    "fog_of_war": True,
+    "debug_view": False,
 }
 
 def load():
@@ -16,10 +14,10 @@ def load():
     try:
         with open(FILE) as file:
             saved = json.load(file)
-        for key in DEFAULTS: # Only takes settings it knows about, so an old or edited file can't break the game
+        for key in DEFAULTS:
             if key in saved:
                 settings[key] = saved[key]
-    except (OSError, ValueError): # First run, or the file is broken, so the defaults are used
+    except (OSError, ValueError):
         pass
     return settings
 

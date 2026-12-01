@@ -13,7 +13,7 @@ class Menu:
                  first_widget_y = HEIGHT // 2 - 60):
         self.title = title
         self.fonts = fonts
-        self.overlay = overlay # Draw the menu over the game and make the game behind a bit darker
+        self.overlay = overlay
         self.title_y = title_y
         self.widgets = []
         self.next_y = first_widget_y
@@ -28,7 +28,7 @@ class Menu:
         self.widgets.append(Slider(label, settings, key, (WIDTH // 2, self.next_y), self.fonts["normal"]))
         self.next_y += BUTTON_SPACING
 
-    def handle_event(self, event): # For buttons and sliders
+    def handle_event(self, event):
         for widget in self.widgets:
             command = widget.handle_event(event)
             if command is not None:
@@ -37,7 +37,7 @@ class Menu:
 
     def draw(self, screen):
         if self.overlay:
-            if self._shade is None:     # built once, then reused
+            if self._shade is None:
                 self._shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
                 self._shade.fill((0, 0, 0, 170))
             screen.blit(self._shade, (0, 0))
@@ -71,7 +71,7 @@ def on_off(value):
     return "On" if value else "Off"
 
 
-def settings_menu(fonts, settings, overlay=False): # overlay=True when it's opened from the pause menu
+def settings_menu(fonts, settings, overlay=False):
     menu = Menu("Settings", fonts, overlay=overlay)
     menu.add_slider("Master volume", settings, "master_volume")
     menu.add_slider("Sound effects volume", settings, "sfx_volume")
@@ -84,7 +84,7 @@ def settings_menu(fonts, settings, overlay=False): # overlay=True when it's open
 def game_over_menu(fonts, player_won):
     title = "You win!" if player_won else "You lose"
     menu = Menu(title, fonts, overlay=True)
-    menu.add_button("Play again", "start") # Same command as "Start game", a new match
+    menu.add_button("Play again", "start")
     menu.add_button("Main menu", "main_menu")
     menu.add_button("Exit game", "quit")
     return menu

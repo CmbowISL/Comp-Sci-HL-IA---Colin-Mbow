@@ -7,21 +7,21 @@ Walls are (x, y, width, height), pickups are (kind, (x, y))
 
 LEVEL_1 = {
     "name": "Arena",
-    "player_spawn": (0.1, 0.5), # Where the player starts
-    "npc_spawns": [(0.9, 0.5)], # Where the NPC starts
+    "player_spawn": (0.1, 0.5),
+    "npc_spawns": [(0.9, 0.5)],
     "walls": [
-        (0.467, 0.384, 0.066, 0.232), # Middle pillar
-        (0.265, 0.174, 0.119, 0.046), # Top left
-        (0.265, 0.780, 0.119, 0.046), # Bottom left
-        (0.616, 0.174, 0.119, 0.046), # Top right
-        (0.616, 0.780, 0.119, 0.046), # Bottom right
-        (0.198, 0.418, 0.026, 0.163), # Left cover
-        (0.776, 0.418, 0.026, 0.163), # Right cover
+        (0.467, 0.384, 0.066, 0.232),
+        (0.265, 0.174, 0.119, 0.046),
+        (0.265, 0.780, 0.119, 0.046),
+        (0.616, 0.174, 0.119, 0.046),
+        (0.616, 0.780, 0.119, 0.046),
+        (0.198, 0.418, 0.026, 0.163),
+        (0.776, 0.418, 0.026, 0.163),
     ],
     "pickups": [
-        ("health", (0.5, 0.105)), # Above the middle pillar
-        ("health", (0.5, 0.895)), # Below the middle pillar
-        ("ammo", (0.324, 0.5)), # Between the left cover and the pillar
-        ("ammo", (0.676, 0.5)), # Between the pillar and the right cover
+        ("health", (0.5, 0.105)),
+        ("health", (0.5, 0.895)),
+        ("ammo", (0.324, 0.5)),
+        ("ammo", (0.676, 0.5)),
     ],
 }

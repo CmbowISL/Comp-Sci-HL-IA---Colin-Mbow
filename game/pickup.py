@@ -1,20 +1,19 @@
-# Health packs and ammo boxes lying on the map, they come back a while after being picked up
 import pygame
 from game_configs import WIDTH
 from player_configs import PICKUP_RADIUS, PICKUP_RESPAWN_TIME, HEAL_AMOUNT, AMMO_PICKUP_AMOUNT
 
 class Pickup:
     def __init__(self, kind, pos):
-        self.kind = kind # "health" or "ammo"
+        self.kind = kind
         self.pos = pygame.Vector2(pos)
         self.radius = PICKUP_RADIUS * WIDTH
-        self.active = True # False while it's waiting to come back
+        self.active = True
         self.respawn_timer = 0
 
-    def useful_for(self, character): # Only picked up if it would actually help
+    def useful_for(self, character):
         if self.kind == "health":
-            return character.health < character.max_health
-        return True # Spare ammo is always useful
+            return character.health <= character.max_health
+        return True
 
     def give_to(self, character):
         if self.kind == "health":

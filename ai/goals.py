@@ -1,10 +1,8 @@
-# What the NPC wants, and how much it wants it right now, the goal with the highest priority wins
-
 class Goal:
     name = "Goal"
-    wants = {} # Facts that have to be true for the goal to be reached
+    wants = {}
 
-    def priority(self, facts): # How much it wants this goal right now
+    def priority(self, facts):
         return 0
 
 class EliminatePlayer(Goal):
@@ -18,7 +16,7 @@ class RecoverHealth(Goal):
     name = "Recover health"
     wants = {"low_health": False}
 
-    def priority(self, facts): # Beats Eliminate player (1), but only when it's hurt and there's something to heal with
+    def priority(self, facts):
         if facts["low_health"] and facts["health_item_available"]:
             return 2
         return 0

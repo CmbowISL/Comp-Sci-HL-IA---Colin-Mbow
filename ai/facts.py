@@ -1,4 +1,3 @@
-# Turns what the NPC knows into true/false facts, the planner only works with these
 from player_configs import NPC_LOW_HEALTH
 
 def sense(npc, world):

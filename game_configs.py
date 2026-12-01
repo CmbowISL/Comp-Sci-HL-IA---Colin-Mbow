@@ -7,12 +7,10 @@ things for specific player and NPC settings will be stored in play_configs.py
 import pygame
 pygame.display.init()
 
-# Window
-WIDTH, HEIGHT = pygame.display.Info().current_w, pygame.display.Info().current_h # Size of the screen, can be changed to any size and the map will fit
+WIDTH, HEIGHT = pygame.display.Info().current_w, pygame.display.Info().current_h
 FPS = 60
 TITLE = "Smart NPC CS27"
 
-# Colors
 WHITE = (255,255,255)
 BLACK = (0,0,0)
 GREY = (120, 120, 120)
@@ -25,9 +23,8 @@ BG_color = WHITE
 CH_color = BLACK
 WALL_color = DARK_GREY
 NPC_color = (210, 50, 50)
-HIT_color = (255, 160, 0) # Flash when a character gets hit
-HEALTH_color = (50, 170, 70) # Health packs and the health bar
-AMMO_color = (225, 190, 30) # Ammo boxes
+HIT_color = (255, 160, 0)
+HEALTH_color = (50, 170, 70)
+AMMO_color = (225, 190, 30)
 
-# Fog of war
-FOG_ALPHA = 170 # How dark places out of sight are (255 = black)
+FOG_ALPHA = 170

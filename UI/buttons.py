@@ -9,17 +9,17 @@ class Button:
         self.text = text
         self.command = command
         self.font = font
-        width = max(size[0], font.size(text)[0] + 40) # Resizing automatically to the screen size
+        width = max(size[0], font.size(text)[0] + 40)
         self.rect = pygame.Rect(0, 0, width, size[1])
         self.rect.center = center
 
     def handle_event(self, event):
-        if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 # If the button is clicked do what the button is meant to do
+        if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
                 and self.rect.collidepoint(event.pos)):
             return self.command
         return None
 
-    def draw(self, screen): # Draw it
+    def draw(self, screen):
         hovered = self.rect.collidepoint(pygame.mouse.get_pos())
         pygame.draw.rect(screen, GREY if hovered else WHITE, self.rect, border_radius=8)
         pygame.draw.rect(screen, DARK_GREY, self.rect, width=2, border_radius=8)
@@ -27,32 +27,32 @@ class Button:
         screen.blit(label, label.get_rect(center=self.rect.center))
 
 
-class Slider: # A bar that can be dragged to change a setting between 0 and 1, e.g. volume
+class Slider:
     def __init__(self, label, settings, key, center, font, width=300):
         self.label = label
-        self.settings = settings # The dictionary of settings it changes
-        self.key = key # Which setting in it
+        self.settings = settings
+        self.key = key
         self.font = font
-        self.label_pos = (center[0], center[1] - 14) # Text above the bar
+        self.label_pos = (center[0], center[1] - 14)
         self.track = pygame.Rect(0, 0, width, 8)
         self.track.center = (center[0], center[1] + 14)
         self.dragging = False
 
     def handle_event(self, event):
         if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                and self.track.inflate(20, 24).collidepoint(event.pos)): # Clicked on or near the bar
+                and self.track.inflate(20, 24).collidepoint(event.pos)):
             self.dragging = True
             self.set_from_mouse(event.pos[0])
         elif event.type == pygame.MOUSEMOTION and self.dragging:
             self.set_from_mouse(event.pos[0])
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self.dragging:
             self.dragging = False
-            return "setting_changed" # Let go, so main.py saves the settings
+            return "setting_changed"
         return None
 
     def set_from_mouse(self, x):
-        value = (x - self.track.left) / self.track.width # How far along the bar the mouse is
-        self.settings[self.key] = round(max(0, min(1, value)), 2) # Kept between 0 and 1
+        value = (x - self.track.left) / self.track.width
+        self.settings[self.key] = round(max(0, value), 2)
 
     def draw(self, screen):
         value = self.settings[self.key]
