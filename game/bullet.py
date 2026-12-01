@@ -34,5 +34,6 @@ class Bullet:
                 continue
             if character.pos.distance_to(self.pos) <= character.radius + self.radius: # Touching
                 character.take_damage(BULLET_DAMAGE)
+                world.events.append("hit")
                 self.alive = False
                 return

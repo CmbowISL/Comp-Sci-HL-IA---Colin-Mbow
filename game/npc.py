@@ -25,7 +25,8 @@ class NPC(Character):
         self.repath_timer -= dt
         self.brain.update(world, dt) # Decide, plan and act
 
-    def move_to(self, target, dt, world): # Walk along a path to target, gives back True once it's there
+    def move_to(self, target, dt, world, avoid=None): # Walk along a path to target, gives back True once it's there
+        # avoid = a point to stay out of sight of (where the player was last seen), or None to take the shortest way
         target = pygame.Vector2(target)
         close_enough = world.nav_grid.cell_size / 2
         if self.pos.distance_to(target) <= close_enough:
@@ -34,7 +35,10 @@ class NPC(Character):
 
         # Working the path out again if the target moved, or every second in case it got pushed off its path
         if self.path_goal is None or self.path_goal.distance_to(target) > world.nav_grid.cell_size or self.repath_timer <= 0:
-            self.path = world.nav_grid.find_path(self.pos, target)
+            danger = None
+            if avoid is not None:
+                danger = lambda spot: world.has_line_of_sight(avoid, spot) # A spot is dangerous if the player can see it
+            self.path = world.nav_grid.find_path(self.pos, target, danger)
             self.path_goal = target
             self.repath_timer = 1
 

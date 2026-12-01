@@ -1,7 +1,7 @@
 # Everything the NPC can do. Each action says what has to be true before it can start (needs),
 # what it makes true once it's done (gives) and how much it costs, the planner chains them into a plan
-# Adding a new behaviour later only means adding a new action here, e.g. taking cover or picking up health
-from player_configs import NPC_REACTION_TIME
+# Adding a new behaviour only means adding a new action here, nothing else has to change
+from player_configs import NPC_REACTION_TIME, NPC_LOW_HEALTH
 
 # What an action gives back every frame
 RUNNING = "running"
@@ -71,9 +71,28 @@ class Attack(Action):
             npc.aim_at(world.player.pos)
         return RUNNING
 
+class TakeCover(Action): # Get somewhere the player can't see
+    name = "Take cover"
+    needs = {"sees_player": True}
+    gives = {"sees_player": False}
+
+    def start(self, npc, world):
+        self.threat = npc.perception.last_seen_pos # Where the player is
+        self.spot = find_cover(npc, world, self.threat)
+
+    def update(self, npc, world, dt):
+        if not npc.perception.can_see_target: # Out of sight, so it's in cover
+            npc.stop()
+            return DONE
+        if self.spot is None: # Nowhere to hide nearby
+            return FAILED
+        if npc.move_to(self.spot, dt, world, avoid=self.threat): # Got there but the player can still see it
+            return FAILED
+        return RUNNING
+
 class Reload(Action):
     name = "Reload"
-    needs = {"has_ammo": False, "can_reload": True}
+    needs = {"has_ammo": False, "can_reload": True, "sees_player": False} # Only reloads where it can't be shot
     gives = {"has_ammo": True}
 
     def start(self, npc, world):
@@ -86,5 +105,62 @@ class Reload(Action):
             return FAILED
         return DONE
 
+class PickUpHealth(Action):
+    name = "Pick up health"
+    needs = {"low_health": True, "health_item_available": True, "sees_player": False}
+    gives = {"low_health": False}
+
+    def update(self, npc, world, dt):
+        healed = npc.health > NPC_LOW_HEALTH
+        return go_to_pickup(npc, world, dt, "health", done=healed)
+
+class GetAmmo(Action):
+    name = "Get ammo"
+    needs = {"can_reload": False, "ammo_item_available": True, "sees_player": False}
+    gives = {"can_reload": True}
+
+    def update(self, npc, world, dt):
+        has_spare_ammo = npc.weapon.reserve_ammo > 0
+        return go_to_pickup(npc, world, dt, "ammo", done=has_spare_ammo)
+
+# --- Helpers the actions share ---
+
+def go_to_pickup(npc, world, dt, kind, done): # Walk to the nearest item of this kind, keeping out of the player's sight
+    if done:
+        npc.stop()
+        return DONE
+    items = world.active_pickups(kind)
+    if not items: # The player took it
+        return FAILED
+    nearest = min(items, key=lambda item: npc.pos.distance_to(item.pos))
+    npc.move_to(nearest.pos, dt, world, avoid=npc.perception.last_seen_pos)
+    return RUNNING
+
+def find_cover(npc, world, threat): # The nearest free spot where the threat can't see any of the NPC, or None
+    if threat is None:
+        return None
+    nav = world.nav_grid
+    best = None
+    best_distance = 0
+    for column in range(nav.columns):
+        for row in range(nav.rows):
+            if not nav.walkable((column, row)):
+                continue
+            spot = nav.cell_to_pos((column, row))
+            distance = npc.pos.distance_to(spot)
+            if best is None or distance < best_distance: # Only checks if it's hidden when it would be the closest so far
+                if body_hidden(world, threat, spot, npc.radius):
+                    best = spot
+                    best_distance = distance
+    return best
+
+def body_hidden(world, threat, spot, radius): # True if a body this size standing at spot can't be seen at all
+    # Checks the middle and 8 points around the edge, only checking the middle would let it hide half its body
+    for dx in (-radius, 0, radius):
+        for dy in (-radius, 0, radius):
+            if world.has_line_of_sight(threat, (spot.x + dx, spot.y + dy)):
+                return False
+    return True
+
 def all_actions():
-    return [Search(), MoveIntoSight(), Attack(), Reload()]
+    return [Search(), MoveIntoSight(), Attack(), TakeCover(), Reload(), PickUpHealth(), GetAmmo()]

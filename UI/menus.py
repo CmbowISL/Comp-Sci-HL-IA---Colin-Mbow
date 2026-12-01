@@ -4,13 +4,7 @@ Menus include: Main menu, settings, pause menu, and game over.
 
 import pygame
 from game_configs import HEIGHT, WIDTH, BG_color, TITLE, BLACK, WHITE
-from UI.buttons import Button
-
-class Menu:
-    def __init__(self, title, fonts):
-        pass
-        self.title = title
-        self.fonts = fonts
+from UI.buttons import Button, Slider
 
 BUTTON_SPACING = 75
 
@@ -30,7 +24,11 @@ class Menu:
                                    self.fonts["button"]))
         self.next_y += BUTTON_SPACING
 
-    def handle_event(self, event): # For button
+    def add_slider(self, label, settings, key):
+        self.widgets.append(Slider(label, settings, key, (WIDTH // 2, self.next_y), self.fonts["normal"]))
+        self.next_y += BUTTON_SPACING
+
+    def handle_event(self, event): # For buttons and sliders
         for widget in self.widgets:
             command = widget.handle_event(event)
             if command is not None:
@@ -69,5 +67,24 @@ def pause_menu(fonts):
     return menu
 
 
+def on_off(value):
+    return "On" if value else "Off"
 
 
+def settings_menu(fonts, settings, overlay=False): # overlay=True when it's opened from the pause menu
+    menu = Menu("Settings", fonts, overlay=overlay)
+    menu.add_slider("Master volume", settings, "master_volume")
+    menu.add_slider("Sound effects volume", settings, "sfx_volume")
+    menu.add_button("Fog of war: " + on_off(settings["fog_of_war"]), "toggle_fog")
+    menu.add_button("Debug view (F1): " + on_off(settings["debug_view"]), "toggle_debug")
+    menu.add_button("Back", "back")
+    return menu
+
+
+def game_over_menu(fonts, player_won):
+    title = "You win!" if player_won else "You lose"
+    menu = Menu(title, fonts, overlay=True)
+    menu.add_button("Play again", "start") # Same command as "Start game", a new match
+    menu.add_button("Main menu", "main_menu")
+    menu.add_button("Exit game", "quit")
+    return menu

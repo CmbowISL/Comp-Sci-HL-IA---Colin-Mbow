@@ -3,6 +3,7 @@ from player_configs import NAV_CELL_SIZE
 from game.wall import Wall
 from game.player import Player
 from game.npc import NPC
+from game.pickup import Pickup
 from game.navigation import NavGrid
 
 class World:
@@ -17,7 +18,12 @@ class World:
         for x, y in level["npc_spawns"]:
             self.npcs.append(NPC((x * WIDTH, y * HEIGHT)))
 
+        self.pickups = []
+        for kind, (x, y) in level["pickups"]:
+            self.pickups.append(Pickup(kind, (x * WIDTH, y * HEIGHT)))
+
         self.bullets = [] # Every bullet flying right now
+        self.events = [] # Things that happened this frame ("shoot", "hit", "pickup"), main.py plays a sound for each then clears it
 
         # Squares the NPC can walk on, worked out once per map, its middle stays a bit more than its radius away from walls
         self.nav_grid = NavGrid(self.walls, NAV_CELL_SIZE * WIDTH, self.player.radius * 1.3)
@@ -43,6 +49,21 @@ class World:
             bullet.update(dt, self)
         self.bullets = [bullet for bullet in self.bullets if bullet.alive] # Removing bullets that hit something
 
+        for pickup in self.pickups:
+            pickup.update(dt)
+        self.collect_pickups()
+
+    def collect_pickups(self): # Anyone touching an item that would help them picks it up
+        for character in self.characters():
+            for pickup in self.pickups:
+                touching = character.pos.distance_to(pickup.pos) <= character.radius + pickup.radius
+                if character.alive() and pickup.active and touching and pickup.useful_for(character):
+                    pickup.give_to(character)
+                    self.events.append("pickup")
+
+    def active_pickups(self, kind): # Items of one kind that are on the map right now
+        return [pickup for pickup in self.pickups if pickup.active and pickup.kind == kind]
+
     def is_over(self): # The player died or every NPC did
         if not self.player.alive():
             return True
@@ -50,3 +71,6 @@ class World:
             if npc.alive():
                 return False
         return True
+
+    def player_won(self):
+        return self.player.alive()

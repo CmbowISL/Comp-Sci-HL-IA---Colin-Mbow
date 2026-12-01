@@ -4,6 +4,7 @@ import math
 import random
 import pygame
 from game_configs import WIDTH, HEIGHT
+from player_configs import NAV_DANGER_COST
 
 # (column change, row change, cost) for the 8 squares around a square, diagonals cost more because they're longer
 NEIGHBOURS = [(1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1),
@@ -68,7 +69,9 @@ class NavGrid:
     def guess(self, a, b): # A*'s guess of the cost left: straight line distance in squares, never more than the real cost
         return math.hypot(a[0] - b[0], a[1] - b[1])
 
-    def find_path(self, start_pos, goal_pos): # Gives back a list of points to walk through, or [] if there's no way there
+    def find_path(self, start_pos, goal_pos, danger=None): # Gives back a list of points to walk through, or [] if there's no way there
+        # danger is an optional function that says if a spot is dangerous (e.g. the player can see it),
+        # dangerous squares cost more to walk through, so A* goes round them if there's a sensible way
         start = self.nearest_walkable(self.pos_to_cell(start_pos))
         goal = self.nearest_walkable(self.pos_to_cell(goal_pos))
         if start is None or goal is None:
@@ -78,6 +81,7 @@ class NavGrid:
         came_from = {start: None} # Which square each square was reached from, to rebuild the path at the end
         cost = {start: 0} # Cheapest cost found so far to reach each square
         counter = 0 # Tie breaker so two squares with the same priority are never compared
+        dangerous = {} # Remembers which squares are dangerous, so each one is only checked once
 
         while open_list:
             _, _, current = heapq.heappop(open_list)
@@ -90,6 +94,11 @@ class NavGrid:
                 if dc != 0 and dr != 0 and not (self.walkable((current[0] + dc, current[1])) and self.walkable((current[0], current[1] + dr))):
                     continue # Going diagonally here would cut the corner of a wall
                 new_cost = cost[current] + step
+                if danger is not None:
+                    if neighbour not in dangerous:
+                        dangerous[neighbour] = danger(self.cell_to_pos(neighbour))
+                    if dangerous[neighbour]:
+                        new_cost += NAV_DANGER_COST
                 if neighbour not in cost or new_cost < cost[neighbour]: # Found a cheaper way to this square
                     cost[neighbour] = new_cost
                     came_from[neighbour] = current
@@ -107,6 +116,8 @@ class NavGrid:
         path.reverse()
         if self.free_point(goal_pos):
             path[-1] = pygame.Vector2(goal_pos) # Finish exactly on the target instead of the middle of its square
+        if danger is not None:
+            return path[1:] # Not smoothed, a straight line could cut through the danger A* just went round
         return self.smooth(start_pos, path)
 
     def smooth(self, start_pos, path): # Skipping points it can walk past in a straight line, so it doesn't zig-zag between squares

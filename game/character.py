@@ -1,4 +1,4 @@
-# Things the player and the NPC both have
+# Things the player and the NPC both have, so it only has to be written once
 import pygame
 from game_configs import WIDTH, HEIGHT, BLACK
 from player_configs import CHARACTER_RADIUS
@@ -6,12 +6,25 @@ from player_configs import CHARACTER_RADIUS
 class Character:
     color = BLACK
 
-    def __init__(self, pos, speed, weapon):
+    def __init__(self, pos, speed, max_health, weapon):
         self.pos = pygame.Vector2(pos)
         self.radius = CHARACTER_RADIUS * WIDTH # Fractions turned into pixels for this window size
         self.speed = speed * WIDTH
+        self.max_health = max_health
+        self.health = max_health
         self.weapon = weapon
         self.aim_direction = pygame.Vector2(1, 0) # Which way it's facing, starts facing right
+        self.hit_flash = 0 # Seconds left of flashing after getting hit
+
+    def alive(self):
+        return self.health > 0
+
+    def take_damage(self, amount):
+        self.health = max(0, self.health - amount) # Can't go below 0
+        self.hit_flash = 0.1
+
+    def heal(self, amount):
+        self.health = min(self.max_health, self.health + amount) # Can't go above max health
 
     def aim_at(self, target): # Face towards a point
         direction = pygame.Vector2(target) - self.pos
@@ -22,12 +35,14 @@ class Character:
         bullet = self.weapon.fire(self, self.aim_direction)
         if bullet is not None:
             world.bullets.append(bullet)
+            world.events.append("shoot") # So the UI can play a sound, the game itself never plays sounds
 
     def reload(self):
         self.weapon.start_reload()
 
     def update(self, dt, world):
         self.weapon.update(dt) # Cooldown and reload timers
+        self.hit_flash = max(0, self.hit_flash - dt)
 
     def move(self, direction, dt, walls): # Move in a direction and slide along walls
         if direction.length_squared() == 0: # Not moving

@@ -25,6 +25,14 @@ NPC_REACTION_TIME = 0.3 # Seconds it has to see the player before it starts shoo
 NPC_AIM_ERROR = 4 # Extra degrees its shots can go off target, on top of the gun's spread
 NPC_MEMORY_TIME = 6 # Seconds it remembers where it last saw the player
 NPC_REPLAN_TIME = 0.5 # Seconds between the NPC thinking again, even if nothing changed
+NPC_LOW_HEALTH = 40 # At or below this the NPC wants to heal
 
 # Pathfinding
 NAV_CELL_SIZE = 0.016 # Size of one pathfinding square, 24 pixels on a 1512 wide window
+NAV_DANGER_COST = 4 # Extra cost for walking through a square the player can see, so the NPC sneaks when it needs to
+
+# Pickups
+PICKUP_RADIUS = 0.008 # 12 pixels on a 1512 wide window
+PICKUP_RESPAWN_TIME = 15 # Seconds before a picked up item comes back
+HEAL_AMOUNT = 40 # Health given by a health pack
+AMMO_PICKUP_AMOUNT = 24 # Spare bullets given by an ammo box

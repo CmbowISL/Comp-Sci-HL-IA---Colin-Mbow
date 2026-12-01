@@ -1,15 +1,14 @@
 # Fog of war, the player only sees what's in a straight line from them
-# Never seen = black, seen before = dark but the walls found there stay drawn, in sight now = clear
+# The whole map is always shown, anything out of sight is dark, and what's happening there (the NPC, bullets) is hidden
 #
 # How it works: what can be seen only changes at the corners of walls, so a ray is fired at every corner
 # (and a tiny bit either side of it, to see past the corner). Each ray stops at the first wall it hits,
 # and those points, sorted by angle, are the corners of the shape of everything the player can see
 import math
 import pygame
-from game_configs import WIDTH, HEIGHT, FOG_REMEMBERED_ALPHA
+from game_configs import WIDTH, HEIGHT, FOG_ALPHA
 
-NEVER_SEEN = (0, 0, 0, 255) # Black
-REMEMBERED = (0, 0, 0, FOG_REMEMBERED_ALPHA) # Dark
+OUT_OF_SIGHT = (0, 0, 0, FOG_ALPHA) # Dark
 IN_SIGHT = (0, 0, 0, 0) # Clear
 CORNER_NUDGE = 0.0002 # Radians either side of a corner, to see past it
 
@@ -26,7 +25,7 @@ class FogOfWar:
                 self.edges.append((ax, ay, bx - ax, by - ay))
 
         self.surface = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA) # Drawn over the game, each pixel's alpha says how dark it is
-        self.surface.fill(NEVER_SEEN)
+        self.surface.fill(OUT_OF_SIGHT)
         self.visible = [] # Shape of what the player can see right now
         self.last_pos = None
 
@@ -36,16 +35,9 @@ class FogOfWar:
             return
         self.last_pos = pos.copy()
 
-        visible = self.visible_shape(pos)
-        if len(self.visible) >= 3:
-            pygame.draw.polygon(self.surface, REMEMBERED, self.visible) # What it could see before becomes remembered
-        pygame.draw.polygon(self.surface, IN_SIGHT, visible) # What it can see now gets cleared
-        self.visible = visible
-
-    def explored(self, pos): # Has the player ever seen this point?
-        x = max(0, min(WIDTH - 1, int(pos[0])))
-        y = max(0, min(HEIGHT - 1, int(pos[1])))
-        return self.surface.get_at((x, y)).a < 255
+        self.visible = self.visible_shape(pos)
+        self.surface.fill(OUT_OF_SIGHT) # Everything goes dark again
+        pygame.draw.polygon(self.surface, IN_SIGHT, self.visible) # Then what it can see now gets cleared
 
     def draw(self, screen):
         screen.blit(self.surface, (0, 0))
